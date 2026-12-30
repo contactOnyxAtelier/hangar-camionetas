@@ -10,8 +10,10 @@ function toca(n, vol = 1, { eco = .35, tono = 1, de = 0, dur, lado = 0, en = 0, 
   let u = s; if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; u.connect(f); u = f; } u.connect(g); let q = g; if (p) { p.pan.value = lado; g.connect(p); q = p; } q.connect(sal); e.gain.value = eco; q.connect(e).connect(rev); s.start(t, de); if (dur) s.stop(t + dur + .05); return { s, g };
 }
 const gira = (n, k) => { vuelta[n] = ((vuelta[n] || 0) + 1) % k; return n + '_' + (vuelta[n] + 1); }, vary = (a = .06) => 1 + (Math.random() - .5) * 2 * a;
-export function iniciar() {
-  if (ctx) { ctx.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C(); sal = ctx.createGain(); sal.gain.value = on ? .9 : 0; const lim = ctx.createDynamicsCompressor(); sal.connect(lim).connect(ctx.destination);
+// se arma durante la carga; al primer toque solo se le da paso
+export function iniciar() { alista(); ctx?.resume(); }
+export function alista() {
+  if (ctx) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ctx = new C(); sal = ctx.createGain(); sal.gain.value = on ? .9 : 0; const lim = ctx.createDynamicsCompressor(); sal.connect(lim).connect(ctx.destination);
   const n = ctx.sampleRate * 2; ruido = ctx.createBuffer(1, n, ctx.sampleRate); const d = ruido.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   const ir = ctx.createBuffer(2, ctx.sampleRate * 1.9, ctx.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); let lp = 0; for (let i = 0; i < q.length; i++) { const t = i / q.length; lp += (Math.random() * 2 - 1 - lp) * (.55 - .45 * t); q[i] = lp * (1 - t) ** 3.2; } } rev = ctx.createConvolver(); rev.buffer = ir; const rg = ctx.createGain(); rg.gain.value = .55; rev.connect(rg).connect(sal);
   const z = ctx.createBufferSource(); z.buffer = ruido; z.loop = true; const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 130; const g = ctx.createGain(); g.gain.value = .07; z.connect(f).connect(g).connect(sal); z.start(); for (const q of LISTA) abre(q);

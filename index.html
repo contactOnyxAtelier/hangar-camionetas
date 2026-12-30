@@ -107,7 +107,7 @@ dl{margin:18px 0 10px}dl div{display:grid;grid-template-columns:38% 1fr;gap:12px
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#nombre .hilo{clip-path:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js"><link rel="modulepreload" href="hangar.js"><link rel="modulepreload" href="carretera.js"><link rel="modulepreload" href="horas.js"><link rel="modulepreload" href="estilo.js"><link rel="modulepreload" href="nitro.js"><link rel="modulepreload" href="fisica.js"><link rel="modulepreload" href="luces.js"><link rel="modulepreload" href="camioneta.js"><link rel="modulepreload" href="carga.js"><link rel="modulepreload" href="materiales.js"><link rel="modulepreload" href="persona.js"><link rel="modulepreload" href="relieves.js"><link rel="modulepreload" href="datos.js"><link rel="modulepreload" href="sonido.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.min.js"><link rel="modulepreload" href="hangar.js?v=7"><link rel="modulepreload" href="carretera.js?v=7"><link rel="modulepreload" href="horas.js?v=7"><link rel="modulepreload" href="estilo.js?v=7"><link rel="modulepreload" href="nitro.js?v=7"><link rel="modulepreload" href="fisica.js?v=7"><link rel="modulepreload" href="luces.js?v=7"><link rel="modulepreload" href="camioneta.js?v=7"><link rel="modulepreload" href="carga.js?v=7"><link rel="modulepreload" href="materiales.js?v=7"><link rel="modulepreload" href="persona.js?v=7"><link rel="modulepreload" href="relieves.js?v=7"><link rel="modulepreload" href="datos.js?v=7"><link rel="modulepreload" href="sonido.js?v=7">
 </head>
 <body>
 <canvas id="gl" aria-label="Vista 3D del hangar y las camionetas"></canvas>
@@ -139,6 +139,6 @@ dl{margin:18px 0 10px}dl div{display:grid;grid-template-columns:38% 1fr;gap:12px
 </main>
 <button id="otravez" hidden>Volver a intentar</button>
 <script>(function(){var b=document.getElementById('otravez'),a=document.getElementById('aviso');b.onclick=function(){location.reload()};a.after(b);function f(t){if(window.__arranco)return;a.textContent=t;a.hidden=false;b.hidden=false;document.getElementById('entrar').hidden=true}addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'){try{if(!sessionStorage.getItem('re')){sessionStorage.setItem('re','1');return setTimeout(function(){location.reload()},900)}}catch(x){}f('No se pudo descargar una parte. Revisa tu internet.')}},true);setTimeout(function(){f('Está tardando más de lo normal. Revisa tu internet.')},25000);if(!('noModule' in HTMLScriptElement.prototype)||!HTMLScriptElement.supports||!HTMLScriptElement.supports('importmap')||!('DecompressionStream' in window))f('Este navegador es muy viejo para el 3D. Actualiza tu teléfono o ábrelo en Chrome.')})()</script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

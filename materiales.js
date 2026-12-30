@@ -1,6 +1,6 @@
 // Pintura, vidrio, plastico, hule, metal... y el estudio de luces que se refleja en la carroceria.
 import * as THREE from 'three';
-import { pielN, perforadoN, bordadoN, granoN, huleN, alfombraN, colerN, fundidoN } from './relieves.js';
+import { pielN, perforadoN, bordadoN, granoN, huleN, alfombraN, colerN, fundidoN } from './relieves.js?v=7';
 const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
 function ruidoNormal(n, fuerza, esc, semilla = 1) {
   let s = semilla * 9301 + 49297; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -17,7 +17,7 @@ export function crearMateriales() {
   const hojuela = colerN(), grano = granoN(), piel = pielN(), v2 = (x) => new THREE.Vector2(x, x);
   const pintura = () => P({ color: 0xffffff, metalness: .0, roughness: .42, clearcoat: 1, clearcoatRoughness: .035, normalMap: hojuela, normalScale: new THREE.Vector2(.0, .0) });
   const negroB = P({ color: 0x060708, roughness: .22, clearcoat: 1, clearcoatRoughness: .05 }), negroM = S({ color: 0x15171a, roughness: .72, normalMap: grano, normalScale: new THREE.Vector2(.35, .35) });
-  const vid = (c, o, r = .02) => new THREE.MeshPhysicalMaterial({ color: c, transparent: true, opacity: o, roughness: r, metalness: 0, clearcoat: 1, clearcoatRoughness: .0, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.4 });
+  const vid = (c, o, r = .02) => new THREE.MeshPhysicalMaterial({ color: c, transparent: true, opacity: o, roughness: r, metalness: 0, clearcoat: 1, clearcoatRoughness: .0, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false, envMapIntensity: 1.4 });
   const em = (c, k, base = 0xffffff) => new THREE.MeshStandardMaterial({ color: base, emissive: c, emissiveIntensity: k, roughness: .3 });
   const m = {
     paint: pintura(), roof: null, pillar: null, frame: negroB, blackGloss: negroB, blackMatte: negroM, flare: negroM, void: new THREE.MeshBasicMaterial({ color: 0x020203 }), voidpaint: null,
@@ -35,6 +35,7 @@ export function crearMateriales() {
   return m;
 }
 // Lo que se refleja en la carroceria: los mismos arcos de luz del hangar, las cajas de luz y el muro de color.
+let PG = null;
 export function estudio(renderer, { muro = '#84705a', modo = 'color' } = {}) {
   const s = new THREE.Scene(); s.background = new THREE.Color(0x030304); const mb = (c, i) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide }), noche = modo === 'noche';
   const barra = (a, b, z, w, i) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), q = new THREE.Mesh(new THREE.BoxGeometry(l, w, w), mb(0xfff8ee, i)); q.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z); q.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]); s.add(q); }, P = [[-7.4, -1], [-7.4, 3.7], [0, 6.6], [7.4, 3.7], [7.4, -1]];
@@ -43,5 +44,5 @@ export function estudio(renderer, { muro = '#84705a', modo = 'color' } = {}) {
   if (!noche) { pl(1.7, 2.8, -2, 3.7, 1.4, Math.PI / 2, 0, 0xffffff, 8); pl(1.7, 2.8, 2, 3.7, -.4, Math.PI / 2, 0, 0xffffff, 8); pl(1.7, 2, -2, 3.7, -3, Math.PI / 2, 0, 0xffffff, 6); pl(1.7, 1.6, 2, 3.7, 4, Math.PI / 2, 0, 0xffffff, 6); }
   const mc = modo === 'blanco' ? '#e9ecef' : muro, mi = noche ? .04 : modo === 'blanco' ? 1.5 : 1.1; pl(9, 3.8, 0, 1, -6, 0, 0, mc, mi); pl(9, 3.8, 0, 1, 7, 0, 0, mc, mi * .35);
   pl(40, 40, 0, -1.1, 0, Math.PI / 2, 0, 0x0b0c0e, 1); pl(28, 5, -7.6, 1.4, 0, 0, Math.PI / 2, 0x16181b, 1); pl(28, 5, 7.6, 1.4, 0, 0, Math.PI / 2, 0x16181b, 1);
-  const g = new THREE.PMREMGenerator(renderer), t = g.fromScene(s, .010, .1, 100); g.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
+  PG ||= new THREE.PMREMGenerator(renderer); const t = PG.fromScene(s, .010, .1, 100); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
 }
