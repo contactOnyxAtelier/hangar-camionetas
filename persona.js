@@ -1,9 +1,9 @@
 // Neto: cuerpo con huesos, ciclo de paso calculado y gestos (voltea, toma del termo, saluda, maneja).
 import * as THREE from 'three';
-import { malla } from './carga.js';
+import { malla, traerDatos } from './carga.js';
 import { tejido, bordadoN, mezclillaN } from './relieves.js';
 export async function crearPersona(avance) {
-  const d = await (await fetch('modelos/hombre.json')).json(), b = await malla('hombre', avance, d), g = new THREE.BufferGeometry(), n = d.v;
+  const d = await traerDatos('modelos/hombre.json'), b = await malla('hombre', avance, d), g = new THREE.BufferGeometry(), n = d.v;
   const Q = new Uint16Array(b, d.p, n * 4), P = new Float32Array(n * 3), N8 = new Int8Array(b, d.n, n * 4), uv = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) P[i * 3 + k] = d.lo[k] + Q[i * 4 + k] / 65535 * d.sc[k]; const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; uv[i * 2] = Math.abs(N8[i * 4]) > Math.abs(N8[i * 4 + 2]) ? z : x; uv[i * 2 + 1] = y; }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N8, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));

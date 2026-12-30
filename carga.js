@@ -2,12 +2,17 @@
 import * as THREE from 'three';
 // La malla viaja como texto (base64) para que tambien llegue por enlace publico.
 const B64 = new Uint8Array(128); 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => B64[c.charCodeAt(0)] = i);
+// si la señal se traba 9 segundos sin mandar nada, se corta y se vuelve a pedir
+export async function traer(url, avance) {
+  for (let v = 1; ; v++) { const c = new AbortController(); let n = 0, r; const vigia = () => { clearTimeout(r); r = setTimeout(() => c.abort(), 9000); }; vigia();
+    try { const q = await fetch(url, { signal: c.signal, cache: v > 1 ? 'reload' : 'default' }); if (!q.ok) throw new Error('No se pudo bajar ' + url); const trozos = [], lector = q.body.getReader();
+      for (;;) { const { done, value } = await lector.read(); if (done) break; vigia(); trozos.push(value); n += value.length; avance?.(value.length); }
+      clearTimeout(r); const t = new Uint8Array(n); let o = 0; for (const x of trozos) { t.set(x, o); o += x.length; } return t;
+    } catch (e) { clearTimeout(r); avance?.(-n); if (v >= 4) throw e; await new Promise((s) => setTimeout(s, 400 * v)); } }
+}
+export const traerDatos = async (url) => JSON.parse(new TextDecoder().decode(await traer(url)));
 export async function malla(nombre, avance, meta) {
-  const r = await fetch(`modelos/${nombre}-malla.json`);
-  if (!r.ok) throw new Error('No se pudo bajar ' + nombre);
-  const trozos = []; let n = 0; const lector = r.body.getReader();
-  for (;;) { const { done, value } = await lector.read(); if (done) break; trozos.push(value); n += value.length; avance?.(value.length); }
-  const t = new Uint8Array(n); let o = 0; for (const q of trozos) { t.set(q, o); o += q.length; }
+  const t = await traer(`modelos/${nombre}-malla.json`, avance), n = t.length;
   // [{"b":"..."}] : el texto util va entre la tercera y la ultima comilla
   let i = t.indexOf(58) + 2, f = t.lastIndexOf(34); while (t[f - 1] === 61) f--;
   const s = new Uint8Array(Math.floor((f - i) * 3 / 4)); let k = 0;
@@ -18,7 +23,7 @@ export async function malla(nombre, avance, meta) {
   return sal;
 }
 export async function bajar(nombre, avance) {
-  const meta = fetch(`modelos/${nombre}.json`).then((r) => r.json()), buf = await malla(nombre, avance, meta);
+  const meta = traerDatos(`modelos/${nombre}.json`), buf = await malla(nombre, avance, meta);
   return { ...(await meta), buf };
 }
 function geometria(d, p, espejo) {
